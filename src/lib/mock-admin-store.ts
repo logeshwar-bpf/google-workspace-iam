@@ -205,7 +205,13 @@ export const mockAdminStore = {
     primaryEmail: string;
     services?: Partial<ServiceFlags>;
   }) {
-    const newId = `usr-${usersStore.length + 1}`;
+    const cleanEmail = payload.primaryEmail.toLowerCase().trim();
+    const exists = usersStore.some((u) => u.primaryEmail.toLowerCase().trim() === cleanEmail);
+    if (exists) {
+      throw new Error(`User with email '${payload.primaryEmail}' already exists`);
+    }
+
+    const newId = `usr-${crypto.randomUUID()}`;
     const newUser: User = {
       id: newId,
       primaryEmail: payload.primaryEmail,
