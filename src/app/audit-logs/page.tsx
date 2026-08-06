@@ -57,7 +57,7 @@ export default function AuditLogsPage() {
                     <td style={{ fontSize: '12.5px', color: 'var(--text-2)' }}>{log.details}</td>
                     <td style={{ fontSize: '12px', color: 'var(--text-3)' }}>{log.actor}</td>
                     <td>
-                      <span className="badge badge-ok">{log.status}</span>
+                      <span className={`badge ${log.status === 'SUCCESS' ? 'badge-ok' : 'badge-alert'}`}>{log.status}</span>
                     </td>
                   </tr>
                 ))
