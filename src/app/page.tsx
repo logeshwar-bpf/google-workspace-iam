@@ -68,6 +68,7 @@ export default function PeoplePage() {
       }
     };
 
+    setSelectedUserIds([]);
     fetchUsers();
     return () => controller.abort();
   }, [search, statusFilter, serviceFilter, page]);
@@ -222,7 +223,7 @@ export default function PeoplePage() {
                 <th style={{ width: '40px' }}>
                   <input
                     type="checkbox"
-                    checked={users.length > 0 && selectedUserIds.length === users.length}
+                    checked={users.length > 0 && users.every((u) => selectedUserIds.includes(u.id))}
                     onChange={(e) => handleSelectAll(e.target.checked)}
                   />
                 </th>
