@@ -279,8 +279,13 @@ export const mockAdminStore = {
 
     if (userIds && userIds.length > 0) {
       targetUsers = usersStore.filter((u) => userIds.includes(u.id));
+      if (orgUnitPath) {
+        targetUsers = targetUsers.filter((u) => u.orgUnitPath === orgUnitPath);
+      }
+    } else if (orgUnitPath) {
+      targetUsers = usersStore.filter((u) => u.orgUnitPath === orgUnitPath);
     } else {
-      targetUsers = [...usersStore];
+      return { updatedCount: 0, targetUsers: [] };
     }
 
     targetUsers.forEach((u) => {
