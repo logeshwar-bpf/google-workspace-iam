@@ -7,7 +7,14 @@ export async function PATCH(
 ) {
   try {
     const { id } = await params;
-    const services = await request.json();
+    const body = await request.json();
+    const ALLOWED_SERVICES = ['gmail', 'drive', 'calendar', 'meet', 'chat', 'gemini'];
+    const services: Record<string, boolean> = {};
+    for (const key of ALLOWED_SERVICES) {
+      if (key in body && typeof body[key] === 'boolean') {
+        services[key] = body[key];
+      }
+    }
     const updated = await googleAdminClient.updateUserServices(id, services);
     if (!updated) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
