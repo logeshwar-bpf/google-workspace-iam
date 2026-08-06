@@ -51,6 +51,8 @@ export const CreateUserModal = ({ isOpen, onClose, onUserCreated }: Props) => {
       setGivenName('');
       setFamilyName('');
       setPrimaryEmail('');
+    } catch (err: any) {
+      setError(err.message || 'Failed to provision user');
     } finally {
       setLoading(false);
     }
