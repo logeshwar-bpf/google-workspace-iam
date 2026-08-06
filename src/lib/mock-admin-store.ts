@@ -150,11 +150,12 @@ let driftLogsStore: DriftItem[] = [
   },
 ];
 
-function logAudit(action: string, target: string, details: string, actor = 'admin@company.com') {
+function logAudit(action: string, target: string, details: string, actor?: string) {
+  const auditActor = actor || process.env.ADMIN_EMAIL || 'system';
   auditLogsStore.unshift({
     id: `log-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
     timestamp: new Date().toISOString(),
-    actor,
+    actor: auditActor,
     action,
     target,
     details,
