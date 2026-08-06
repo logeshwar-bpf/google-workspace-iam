@@ -320,11 +320,13 @@ export const mockAdminStore = {
     const item = driftLogsStore.find((d) => d.id === driftId);
     if (!item) return null;
 
-    item.status = 'RESOLVED';
     const user = usersStore.find((u) => u.primaryEmail === item.userEmail);
-    if (user) {
-      user.services[item.service] = item.expectedState;
+    if (!user) {
+      return null;
     }
+
+    item.status = 'RESOLVED';
+    user.services[item.service] = item.expectedState;
 
     logAudit(
       'DRIFT_REMEDIATE',
