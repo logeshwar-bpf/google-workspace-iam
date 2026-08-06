@@ -28,6 +28,7 @@ export default function PeoplePage() {
   const [serviceFilter, setServiceFilter] = useState<string>('');
   const [page, setPage] = useState(1);
   const limit = 15;
+  const [orgStats, setOrgStats] = useState({ geminiActiveCount: 0, meetActiveCount: 0, totalUsersCount: 0 });
 
   // Selection & Modals
   const [selectedUserIds, setSelectedUserIds] = useState<string[]>([]);
@@ -56,6 +57,9 @@ export default function PeoplePage() {
         if (!controller.signal.aborted) {
           setUsers(data.data || []);
           setTotalUsers(data.total || 0);
+          if (data.orgStats) {
+            setOrgStats(data.orgStats);
+          }
         }
       } catch (err: any) {
         if (err.name !== 'AbortError') {
@@ -104,8 +108,8 @@ export default function PeoplePage() {
     }
   };
 
-  const geminiActiveCount = users.filter((u) => u.services.gemini).length;
-  const gmeetActiveCount = users.filter((u) => u.services.meet).length;
+  const geminiActiveCount = orgStats.geminiActiveCount || users.filter((u) => u.services.gemini).length;
+  const gmeetActiveCount = orgStats.meetActiveCount || users.filter((u) => u.services.meet).length;
 
   return (
     <>
