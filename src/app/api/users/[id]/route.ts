@@ -23,7 +23,14 @@ export async function PATCH(
 ) {
   try {
     const { id } = await params;
-    const updates = await request.json();
+    const body = await request.json();
+    const ALLOWED_FIELDS = ['name', 'orgUnitPath', 'status'];
+    const updates: Record<string, any> = {};
+    for (const key of ALLOWED_FIELDS) {
+      if (key in body) {
+        updates[key] = body[key];
+      }
+    }
     const updated = await googleAdminClient.updateUser(id, updates);
     if (!updated) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
