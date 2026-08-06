@@ -35,33 +35,41 @@ export default function PeoplePage() {
   const [isBulkOpen, setIsBulkOpen] = useState(false);
   const [inspectUser, setInspectUser] = useState<User | null>(null);
 
-  const fetchUsers = async () => {
-    setLoading(true);
-    try {
-      const params = new URLSearchParams();
-      if (search) params.set('search', search);
-      if (statusFilter === 'active') params.set('suspended', 'false');
-      if (statusFilter === 'suspended') params.set('suspended', 'true');
-      if (serviceFilter) {
-        params.set('service', serviceFilter as ServiceName);
-        params.set('serviceState', 'true');
-      }
-      params.set('page', page.toString());
-      params.set('limit', limit.toString());
-
-      const res = await fetch(`/api/users?${params.toString()}`);
-      const data = await res.json();
-      setUsers(data.data || []);
-      setTotalUsers(data.total || 0);
-    } catch (err) {
-      console.error('Error fetching users:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
+    const controller = new AbortController();
+    const fetchUsers = async () => {
+      setLoading(true);
+      try {
+        const params = new URLSearchParams();
+        if (search) params.set('search', search);
+        if (statusFilter === 'active') params.set('suspended', 'false');
+        if (statusFilter === 'suspended') params.set('suspended', 'true');
+        if (serviceFilter) {
+          params.set('service', serviceFilter as ServiceName);
+          params.set('serviceState', 'true');
+        }
+        params.set('page', page.toString());
+        params.set('limit', limit.toString());
+
+        const res = await fetch(`/api/users?${params.toString()}`, { signal: controller.signal });
+        const data = await res.json();
+        if (!controller.signal.aborted) {
+          setUsers(data.data || []);
+          setTotalUsers(data.total || 0);
+        }
+      } catch (err: any) {
+        if (err.name !== 'AbortError') {
+          console.error('Error fetching users:', err);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    };
+
     fetchUsers();
+    return () => controller.abort();
   }, [search, statusFilter, serviceFilter, page]);
 
   const handleSelectAll = (checked: boolean) => {
