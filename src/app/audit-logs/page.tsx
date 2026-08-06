@@ -12,7 +12,8 @@ export default function AuditLogsPage() {
   useEffect(() => {
     fetch('/api/audit-logs')
       .then((r) => r.json())
-      .then((data) => setLogs(data))
+      .then((data) => setLogs(Array.isArray(data) ? data : (data.logs || [])))
+      .catch(() => setLogs([]))
       .finally(() => setLoading(false));
   }, []);
 
