@@ -192,7 +192,13 @@ export const mockAdminStore = {
     const start = (page - 1) * limit;
     const data = filtered.slice(start, start + limit);
 
-    return { data, total, page, limit, totalPages: Math.ceil(total / limit) };
+    const orgStats = {
+      geminiActiveCount: usersStore.filter((u) => u.services.gemini).length,
+      meetActiveCount: usersStore.filter((u) => u.services.meet).length,
+      totalUsersCount: usersStore.length,
+    };
+
+    return { data, total, page, limit, totalPages: Math.ceil(total / limit), orgStats };
   },
 
   getUserById(id: string) {
