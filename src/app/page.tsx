@@ -122,51 +122,57 @@ export default function PeoplePage() {
 
       <div className="content">
         {/* Stat Cards */}
-        <div className="stats-grid">
+        <div className="stat-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', marginBottom: '24px' }}>
           <div className="stat-card">
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span className="stat-lbl">Total People</span>
-              <Users size={18} color="var(--primary)" />
+            <div className="stat-top">
+              <span>Total People</span>
+              <div className="stat-chip primary">
+                <Users size={16} />
+              </div>
             </div>
-            <div className="stat-val">{totalUsers}</div>
-            <div style={{ fontSize: '11.5px', color: 'var(--text-3)' }}>Company accounts directory</div>
+            <div className="stat-num">{totalUsers}</div>
+            <div className="stat-foot ok">Company accounts directory</div>
           </div>
 
           <div className="stat-card">
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span className="stat-lbl">Gemini Access</span>
-              <Sparkles size={18} color="var(--primary)" />
+            <div className="stat-top">
+              <span>Gemini Access</span>
+              <div className="stat-chip primary">
+                <Sparkles size={16} />
+              </div>
             </div>
-            <div className="stat-val" style={{ color: 'var(--primary)' }}>
-              {geminiActiveCount} / {users.length}
+            <div className="stat-num" style={{ color: 'var(--primary)' }}>
+              {geminiActiveCount} <span style={{ fontSize: '18px', color: 'var(--text-3)', fontWeight: 600 }}>/ {users.length}</span>
             </div>
-            <div style={{ fontSize: '11.5px', color: 'var(--text-3)' }}>AI assistance enabled</div>
+            <div className="stat-foot ok">AI assistance enabled</div>
           </div>
 
           <div className="stat-card">
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span className="stat-lbl">GMeet Access</span>
-              <ShieldCheck size={18} color="var(--ok)" />
+            <div className="stat-top">
+              <span>GMeet Access</span>
+              <div className="stat-chip ok">
+                <ShieldCheck size={16} />
+              </div>
             </div>
-            <div className="stat-val" style={{ color: 'var(--ok)' }}>
-              {gmeetActiveCount} / {users.length}
+            <div className="stat-num" style={{ color: 'var(--ok)' }}>
+              {gmeetActiveCount} <span style={{ fontSize: '18px', color: 'var(--text-3)', fontWeight: 600 }}>/ {users.length}</span>
             </div>
-            <div style={{ fontSize: '11.5px', color: 'var(--text-3)' }}>Video conferencing active</div>
+            <div className="stat-foot ok">Video conferencing active</div>
           </div>
         </div>
 
         {/* Filter Bar & Action Header */}
-        <div className="card" style={{ padding: '16px 20px', marginBottom: '16px' }}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', fontWeight: 700, color: 'var(--text-2)' }}>
+        <div className="card" style={{ padding: '20px 24px', marginBottom: '24px' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '14px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 700, color: 'var(--text-2)' }}>
                 <SlidersHorizontal size={15} />
                 Filter Access:
               </div>
 
               <select
                 className="form-select"
-                style={{ width: '140px', padding: '6px 10px', fontSize: '12.5px' }}
+                style={{ width: '150px', padding: '8px 12px', fontSize: '13px' }}
                 value={statusFilter}
                 onChange={(e) => {
                   setStatusFilter(e.target.value);
@@ -180,7 +186,7 @@ export default function PeoplePage() {
 
               <select
                 className="form-select"
-                style={{ width: '170px', padding: '6px 10px', fontSize: '12.5px' }}
+                style={{ width: '180px', padding: '8px 12px', fontSize: '13px' }}
                 value={serviceFilter}
                 onChange={(e) => {
                   setServiceFilter(e.target.value);
@@ -196,7 +202,7 @@ export default function PeoplePage() {
               </select>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
               {selectedUserIds.length > 0 && (
                 <button
                   className="btn btn-secondary"
