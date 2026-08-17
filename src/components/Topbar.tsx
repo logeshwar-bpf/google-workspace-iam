@@ -15,13 +15,13 @@ export const Topbar = ({ title, subtitle, onSearchChange, searchValue }: Props) 
   const [isCredModalOpen, setIsCredModalOpen] = useState(false);
 
   return (
-    <header className="topbar">
-      <div>
-        <h1 className="topbar-title">{title}</h1>
-        <p className="topbar-sub">{subtitle}</p>
+    <div className="page-header">
+      <div className="page-header-text">
+        <h1 className="page-title">{title}</h1>
+        <p className="page-subtitle">{subtitle}</p>
       </div>
 
-      <div className="topbar-actions">
+      <div className="page-actions">
         {onSearchChange !== undefined && (
           <div className="search">
             <Search size={16} />
@@ -46,6 +46,6 @@ export const Topbar = ({ title, subtitle, onSearchChange, searchValue }: Props) 
       </div>
 
       <CredentialsModal isOpen={isCredModalOpen} onClose={() => setIsCredModalOpen(false)} />
-    </header>
+    </div>
   );
 };

@@ -8,10 +8,11 @@ interface Props {
   onClose: () => void;
   orgUnits?: any[];
   licenses?: any[];
-  onUserCreated: () => void;
+  onUserCreated?: () => void;
+  onCreated?: () => void;
 }
 
-export const CreateUserModal = ({ isOpen, onClose, onUserCreated }: Props) => {
+export const CreateUserModal = ({ isOpen, onClose, onUserCreated, onCreated }: Props) => {
   const [givenName, setGivenName] = useState('');
   const [familyName, setFamilyName] = useState('');
   const [primaryEmail, setPrimaryEmail] = useState('');
@@ -46,7 +47,8 @@ export const CreateUserModal = ({ isOpen, onClose, onUserCreated }: Props) => {
         throw new Error(data.error || 'Failed to provision user');
       }
 
-      onUserCreated();
+      if (onUserCreated) onUserCreated();
+      if (onCreated) onCreated();
       onClose();
       setGivenName('');
       setFamilyName('');

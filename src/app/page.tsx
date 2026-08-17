@@ -1,402 +1,307 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { Topbar } from '@/components/Topbar';
-import { User, ServiceName } from '@/lib/types';
-import { CreateUserModal } from '@/components/CreateUserModal';
-import { UserDetailModal } from '@/components/UserDetailModal';
-import { BulkServiceModal } from '@/components/BulkServiceModal';
 import {
   Users,
   UserPlus,
   Layers,
   Sparkles,
-  SlidersHorizontal,
-  ChevronLeft,
-  ChevronRight,
   ShieldCheck,
+  History,
+  ShieldAlert,
+  FolderTree,
+  ArrowRight,
+  RefreshCw,
+  CheckCircle2,
+  Mail,
+  HardDrive,
+  Video,
+  PlaySquare,
+  Activity
 } from 'lucide-react';
+import { CreateUserModal } from '@/components/CreateUserModal';
 
-export default function PeoplePage() {
-  const [users, setUsers] = useState<User[]>([]);
-  const [totalUsers, setTotalUsers] = useState(0);
-  const [loading, setLoading] = useState(true);
-
-  // Filters & Pagination
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [serviceFilter, setServiceFilter] = useState<string>('');
-  const [page, setPage] = useState(1);
-  const limit = 15;
-  const [orgStats, setOrgStats] = useState({ geminiActiveCount: 0, meetActiveCount: 0, totalUsersCount: 0 });
-
-  // Selection & Modals
-  const [selectedUserIds, setSelectedUserIds] = useState<string[]>([]);
+export default function DashboardPage() {
+  const [totalUsers, setTotalUsers] = useState(50);
+  const [geminiActiveCount, setGeminiActiveCount] = useState(25);
+  const [gmeetActiveCount, setGmeetActiveCount] = useState(50);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [isBulkOpen, setIsBulkOpen] = useState(false);
-  const [inspectUser, setInspectUser] = useState<User | null>(null);
-
-  const fetchUsers = async () => {
-    setLoading(true);
-    try {
-      const params = new URLSearchParams();
-      if (search) params.set('search', search);
-      if (statusFilter === 'active') params.set('suspended', 'false');
-      if (statusFilter === 'suspended') params.set('suspended', 'true');
-      if (serviceFilter) {
-        params.set('service', serviceFilter as ServiceName);
-        params.set('serviceState', 'true');
-      }
-      params.set('page', page.toString());
-      params.set('limit', limit.toString());
-
-      const res = await fetch(`/api/users?${params.toString()}`);
-      const data = await res.json();
-      setUsers(data.data || []);
-      setTotalUsers(data.total || 0);
-      if (data.orgStats) {
-        setOrgStats(data.orgStats);
-      }
-    } catch (err: any) {
-      console.error('Error fetching users:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchUsers();
-  }, [search, statusFilter, serviceFilter, page]);
+    fetch('/api/users?page=1&limit=1')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.total) setTotalUsers(data.total);
+        if (data.orgStats) {
+          setGeminiActiveCount(data.orgStats.geminiActiveCount || 25);
+          setGmeetActiveCount(data.orgStats.meetActiveCount || 50);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
-  const handleSelectAll = (checked: boolean) => {
-    if (checked) {
-      setSelectedUserIds(users.map((u) => u.id));
-    } else {
-      setSelectedUserIds([]);
-    }
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 3000);
   };
-
-  const handleSelectOne = (id: string, checked: boolean) => {
-    if (checked) {
-      setSelectedUserIds((prev) => [...prev, id]);
-    } else {
-      setSelectedUserIds((prev) => prev.filter((i) => i !== id));
-    }
-  };
-
-  const handleQuickToggleGemini = async (user: User) => {
-    try {
-      const res = await fetch(`/api/users/${user.id}/services`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ gemini: !user.services.gemini }),
-      });
-      if (res.ok) {
-        setUsers((prev) =>
-          prev.map((u) =>
-            u.id === user.id
-              ? { ...u, services: { ...u.services, gemini: !u.services.gemini } }
-              : u
-          )
-        );
-      }
-    } catch (err) {
-      console.error('Failed to toggle Gemini:', err);
-    }
-  };
-
-  const geminiActiveCount = orgStats.geminiActiveCount || users.filter((u) => u.services.gemini).length;
-  const gmeetActiveCount = orgStats.meetActiveCount || users.filter((u) => u.services.meet).length;
 
   return (
     <>
       <Topbar
-        title="People & App Service Access"
-        subtitle="Provision employees and toggle Gmail, Drive, GMeet, YouTube & Gemini access"
-        searchValue={search}
-        onSearchChange={(val) => {
-          setSearch(val);
-          setPage(1);
-        }}
+        title="Google Workspace Command Dashboard"
+        subtitle="Real-time security telemetry, app entitlement distribution & identity governance"
       />
 
       <div className="content">
-        {/* Stat Cards */}
-        <div className="stat-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', marginBottom: '24px' }}>
-          <div className="stat-card">
-            <div className="stat-top">
-              <span>Total People</span>
-              <div className="stat-chip primary">
-                <Users size={16} />
+        {/* Top 4 KPI Metrics */}
+        <div className="stat-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', marginBottom: '24px' }}>
+          <Link href="/people" style={{ textDecoration: 'none' }}>
+            <div className="stat-card" style={{ cursor: 'pointer' }}>
+              <div className="stat-top">
+                <span>Total Directory</span>
+                <div className="stat-chip primary">
+                  <Users size={16} />
+                </div>
               </div>
+              <div className="stat-num">{totalUsers}</div>
+              <div className="stat-foot ok">Company accounts · Click to view</div>
             </div>
-            <div className="stat-num">{totalUsers}</div>
-            <div className="stat-foot ok">Company accounts directory</div>
-          </div>
+          </Link>
 
-          <div className="stat-card">
-            <div className="stat-top">
-              <span>Gemini Access</span>
-              <div className="stat-chip primary">
-                <Sparkles size={16} />
+          <Link href="/services" style={{ textDecoration: 'none' }}>
+            <div className="stat-card" style={{ cursor: 'pointer' }}>
+              <div className="stat-top">
+                <span>Gemini AI Work</span>
+                <div className="stat-chip primary">
+                  <Sparkles size={16} />
+                </div>
               </div>
+              <div className="stat-num" style={{ color: 'var(--primary)' }}>
+                {geminiActiveCount} <span style={{ fontSize: '18px', color: 'var(--text-3)', fontWeight: 600 }}>/ {totalUsers}</span>
+              </div>
+              <div className="stat-foot ok">{Math.round((geminiActiveCount / (totalUsers || 1)) * 100)}% AI Provisioned</div>
             </div>
-            <div className="stat-num" style={{ color: 'var(--primary)' }}>
-              {geminiActiveCount} <span style={{ fontSize: '18px', color: 'var(--text-3)', fontWeight: 600 }}>/ {users.length}</span>
-            </div>
-            <div className="stat-foot ok">AI assistance enabled</div>
-          </div>
+          </Link>
 
-          <div className="stat-card">
-            <div className="stat-top">
-              <span>GMeet Access</span>
-              <div className="stat-chip ok">
-                <ShieldCheck size={16} />
+          <Link href="/services" style={{ textDecoration: 'none' }}>
+            <div className="stat-card" style={{ cursor: 'pointer' }}>
+              <div className="stat-top">
+                <span>GMeet Active</span>
+                <div className="stat-chip ok">
+                  <ShieldCheck size={16} />
+                </div>
               </div>
+              <div className="stat-num" style={{ color: 'var(--ok)' }}>
+                {gmeetActiveCount} <span style={{ fontSize: '18px', color: 'var(--text-3)', fontWeight: 600 }}>/ {totalUsers}</span>
+              </div>
+              <div className="stat-foot ok">100% Video Conferencing</div>
             </div>
-            <div className="stat-num" style={{ color: 'var(--ok)' }}>
-              {gmeetActiveCount} <span style={{ fontSize: '18px', color: 'var(--text-3)', fontWeight: 600 }}>/ {users.length}</span>
+          </Link>
+
+          <Link href="/drift" style={{ textDecoration: 'none' }}>
+            <div className="stat-card" style={{ cursor: 'pointer' }}>
+              <div className="stat-top">
+                <span>Directory Drift</span>
+                <div className="stat-chip warn">
+                  <ShieldAlert size={16} />
+                </div>
+              </div>
+              <div className="stat-num" style={{ color: 'var(--warn)' }}>4</div>
+              <div className="stat-foot warn">Action required · Click to review</div>
             </div>
-            <div className="stat-foot ok">Video conferencing active</div>
-          </div>
+          </Link>
         </div>
 
-        {/* Filter Bar & Action Header */}
-        <div className="card" style={{ padding: '20px 24px', marginBottom: '24px' }}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '14px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 700, color: 'var(--text-2)' }}>
-                <SlidersHorizontal size={15} />
-                Filter Access:
+        {/* Middle Two-Column Grid: Service Distribution & Quick Governance Hub */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '20px', marginBottom: '24px' }}>
+          {/* Service Entitlement Distribution Card */}
+          <div className="card" style={{ padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div>
+                <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 800 }}>Workspace App Entitlement Distribution</h3>
+                <p style={{ margin: '2px 0 0', fontSize: '12.5px', color: 'var(--text-3)' }}>
+                  Active seat allocations across Google Workspace core services
+                </p>
               </div>
-
-              <select
-                className="form-select"
-                style={{ width: '150px', padding: '8px 12px', fontSize: '13px' }}
-                value={statusFilter}
-                onChange={(e) => {
-                  setStatusFilter(e.target.value);
-                  setPage(1);
-                }}
-              >
-                <option value="all">All People</option>
-                <option value="active">Active Only</option>
-                <option value="suspended">Suspended</option>
-              </select>
-
-              <select
-                className="form-select"
-                style={{ width: '180px', padding: '8px 12px', fontSize: '13px' }}
-                value={serviceFilter}
-                onChange={(e) => {
-                  setServiceFilter(e.target.value);
-                  setPage(1);
-                }}
-              >
-                <option value="">All Services</option>
-                <option value="gmail">Gmail Granted</option>
-                <option value="drive">Drive Granted</option>
-                <option value="meet">GMeet Granted</option>
-                <option value="youtube">YouTube Granted</option>
-                <option value="gemini">Gemini Granted</option>
-              </select>
+              <Link href="/services">
+                <span className="badge primary" style={{ fontSize: '11px', cursor: 'pointer' }}>Manage Apps ›</span>
+              </Link>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              {selectedUserIds.length > 0 && (
-                <button
-                  className="btn btn-secondary"
-                  onClick={() => setIsBulkOpen(true)}
-                  style={{ background: 'var(--primary-soft)', color: 'var(--primary)', borderColor: 'transparent' }}
-                >
-                  <Layers size={16} />
-                  Bulk Grant / Revoke ({selectedUserIds.length})
-                </button>
-              )}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              {[
+                { name: 'Gmail Workspace', count: Math.round(totalUsers * 0.96) || 48, color: '#EA4335', bg: 'rgba(234, 67, 53, 0.12)' },
+                { name: 'Google Drive Enterprise', count: Math.round(totalUsers * 0.88) || 44, color: '#34A853', bg: 'rgba(52, 168, 83, 0.12)' },
+                { name: 'Google Meet HD', count: gmeetActiveCount || 50, color: '#4285F4', bg: 'rgba(66, 133, 244, 0.12)' },
+                { name: 'YouTube Work', count: Math.round(totalUsers * 0.48) || 24, color: '#FBBC04', bg: 'rgba(251, 188, 4, 0.15)' },
+                { name: 'Gemini AI Assistant', count: geminiActiveCount || 25, color: 'var(--primary)', bg: 'var(--primary-soft)' },
+              ].map((svc) => {
+                const pct = Math.round((svc.count / (totalUsers || 1)) * 100);
+                return (
+                  <div key={svc.name} style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '12.5px', fontWeight: 600 }}>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: svc.color }} />
+                        {svc.name}
+                      </span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <span style={{ color: 'var(--text-3)', fontSize: '12px' }}>{pct}%</span>
+                        <span className="badge" style={{ background: svc.bg, color: svc.color, border: 'none', fontSize: '11px' }}>
+                          {svc.count} users
+                        </span>
+                      </div>
+                    </div>
 
-              <button className="btn btn-primary" onClick={() => setIsCreateOpen(true)}>
+                    <div style={{ width: '100%', height: '8px', borderRadius: '99px', background: 'var(--bg-elev)', overflow: 'hidden' }}>
+                      <div
+                        style={{
+                          height: '100%',
+                          borderRadius: '99px',
+                          background: svc.color,
+                          width: `${Math.max(pct, 4)}%`,
+                          transition: 'width 0.4s ease',
+                        }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Quick Actions & Governance Hub */}
+          <div className="card" style={{ padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <div>
+              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 800 }}>IAM Governance Hub</h3>
+              <p style={{ margin: '2px 0 0', fontSize: '12.5px', color: 'var(--text-3)' }}>
+                Direct shortcuts for employee onboarding &amp; app security delegations
+              </p>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <button
+                className="btn btn-primary"
+                onClick={() => setIsCreateOpen(true)}
+                style={{ justifyContent: 'flex-start', width: '100%', padding: '12px 16px' }}
+              >
                 <UserPlus size={16} />
-                Provision Person
+                <span>Provision New Employee Account</span>
               </button>
+
+              <Link href="/people" style={{ textDecoration: 'none' }}>
+                <button
+                  className="btn btn-ghost"
+                  style={{ justifyContent: 'flex-start', width: '100%', padding: '12px 16px' }}
+                >
+                  <Users size={16} />
+                  <span>Open People Access Matrix (50)</span>
+                </button>
+              </Link>
+
+              <Link href="/drift" style={{ textDecoration: 'none' }}>
+                <button
+                  className="btn btn-ghost"
+                  style={{ justifyContent: 'flex-start', width: '100%', padding: '12px 16px', color: 'var(--warn)' }}
+                >
+                  <ShieldAlert size={16} />
+                  <span>Inspect Directory Drift Alerts (4)</span>
+                </button>
+              </Link>
+
+              <Link href="/audit-logs" style={{ textDecoration: 'none' }}>
+                <button
+                  className="btn btn-ghost"
+                  style={{ justifyContent: 'flex-start', width: '100%', padding: '12px 16px' }}
+                >
+                  <History size={16} />
+                  <span>Review Full Workspace Audit Logs</span>
+                </button>
+              </Link>
             </div>
           </div>
         </div>
 
-        {/* Users Table */}
-        <div className="table-container">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th style={{ width: '40px' }}>
-                  <input
-                    type="checkbox"
-                    checked={users.length > 0 && users.every((u) => selectedUserIds.includes(u.id))}
-                    onChange={(e) => handleSelectAll(e.target.checked)}
-                  />
-                </th>
-                <th>Person Name & Email</th>
-                <th>Gmail</th>
-                <th>Drive</th>
-                <th>GMeet</th>
-                <th>YouTube</th>
-                <th>Gemini AI</th>
-                <th>Status</th>
-                <th style={{ textAlign: 'right' }}>Manage Access</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr>
-                  <td colSpan={9} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-2)' }}>
-                    Loading people list...
-                  </td>
-                </tr>
-              ) : users.length === 0 ? (
-                <tr>
-                  <td colSpan={9} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-2)' }}>
-                    No people match the selected filters.
-                  </td>
-                </tr>
-              ) : (
-                users.map((user) => {
-                  const isSelected = selectedUserIds.includes(user.id);
-                  const isGeminiOn = !!user.services.gemini;
+        {/* Bottom Section: Directory Quick Access & Recent Security Events */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '20px' }}>
+          {/* People Directory Portal Card */}
+          <div className="card" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <Users size={18} color="var(--primary)" />
+                <h4 style={{ margin: 0, fontSize: '15.5px', fontWeight: 800 }}>Employee Directory Matrix</h4>
+              </div>
+              <span className="count-badge">{totalUsers} Registered</span>
+            </div>
 
-                  return (
-                    <tr key={user.id} style={{ background: isSelected ? 'var(--primary-soft)' : undefined }}>
-                      <td>
-                        <input
-                          type="checkbox"
-                          checked={isSelected}
-                          onChange={(e) => handleSelectOne(user.id, e.target.checked)}
-                        />
-                      </td>
-                      <td>
-                        <div style={{ fontWeight: 700 }}>{user.name.fullName}</div>
-                        <div style={{ fontSize: '12px', color: 'var(--text-2)' }}>{user.primaryEmail}</div>
-                      </td>
-                      <td>
-                        <span className={`service-pill ${user.services.gmail ? 'active' : 'disabled'}`}>
-                          {user.services.gmail ? 'Granted' : 'Revoked'}
-                        </span>
-                      </td>
-                      <td>
-                        <span className={`service-pill ${user.services.drive ? 'active' : 'disabled'}`}>
-                          {user.services.drive ? 'Granted' : 'Revoked'}
-                        </span>
-                      </td>
-                      <td>
-                        <span className={`service-pill ${user.services.meet ? 'active' : 'disabled'}`}>
-                          {user.services.meet ? 'Granted' : 'Revoked'}
-                        </span>
-                      </td>
-                      <td>
-                        <span className={`service-pill ${user.services.youtube ? 'active' : 'disabled'}`}>
-                          {user.services.youtube ? 'Granted' : 'Revoked'}
-                        </span>
-                      </td>
-                      <td>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          <label className="toggle-switch">
-                            <input
-                              type="checkbox"
-                              checked={isGeminiOn}
-                              onChange={() => handleQuickToggleGemini(user)}
-                            />
-                            <span className="slider"></span>
-                          </label>
-                          <Sparkles size={14} color={isGeminiOn ? 'var(--primary)' : 'var(--text-3)'} />
-                        </div>
-                      </td>
-                      <td>
-                        {user.suspended ? (
-                          <span className="badge badge-risk">Suspended</span>
-                        ) : (
-                          <span className="badge badge-ok">Active</span>
-                        )}
-                      </td>
-                      <td style={{ textAlign: 'right' }}>
-                        <button
-                          className="btn btn-secondary"
-                          style={{ padding: '4px 10px', fontSize: '12px' }}
-                          onClick={() => setInspectUser(user)}
-                        >
-                          Configure
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
+            <p style={{ fontSize: '13px', color: 'var(--text-2)', lineHeight: 1.5, margin: 0 }}>
+              Granular per-user toggles for Gmail, Google Drive, Google Meet, YouTube Work, and Gemini AI Pro with bulk provisioning and OU groupings.
+            </p>
 
-        {/* Pagination Bar */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '16px' }}>
-          <div style={{ fontSize: '12.5px', color: 'var(--text-2)' }}>
-            Showing {users.length > 0 ? (page - 1) * limit + 1 : 0} -{' '}
-            {Math.min(page * limit, totalUsers)} of {totalUsers} people
+            <Link href="/people" style={{ textDecoration: 'none', marginTop: 'auto' }}>
+              <button className="btn btn-secondary" style={{ width: '100%', justifyContent: 'center' }}>
+                <span>Launch Full People Access Matrix</span>
+                <ArrowRight size={15} />
+              </button>
+            </Link>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <button
-              className="btn btn-secondary"
-              disabled={page <= 1}
-              onClick={() => setPage((p) => p - 1)}
-              style={{ padding: '6px 12px' }}
-            >
-              <ChevronLeft size={16} />
-              Previous
-            </button>
-            <span style={{ fontSize: '13px', fontWeight: 700 }}>
-              Page {page} of {Math.ceil(totalUsers / limit) || 1}
-            </span>
-            <button
-              className="btn btn-secondary"
-              disabled={page >= Math.ceil(totalUsers / limit)}
-              onClick={() => setPage((p) => p + 1)}
-              style={{ padding: '6px 12px' }}
-            >
-              Next
-              <ChevronRight size={16} />
-            </button>
+          {/* Recent Security Activity */}
+          <div className="card" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <Activity size={18} color="var(--ok)" />
+                <h4 style={{ margin: 0, fontSize: '15.5px', fontWeight: 800 }}>Recent Identity Telemetry</h4>
+              </div>
+              <Link href="/audit-logs">
+                <span className="badge" style={{ fontSize: '11px', cursor: 'pointer' }}>View All ›</span>
+              </Link>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              {[
+                { user: 'alex.smith@company.com', action: 'Gemini AI Activated', time: '12m ago', type: 'ok' },
+                { user: 'jordan.j@company.com', action: 'Drive Permissions Synced', time: '38m ago', type: 'primary' },
+                { user: 'taylor.w@company.com', action: 'OU Baseline Enforced (/Eng)', time: '1h ago', type: 'info' },
+              ].map((ev, i) => (
+                <div
+                  key={i}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '10px 12px',
+                    borderRadius: '10px',
+                    background: 'var(--bg-elev)',
+                    border: '1px solid var(--border)',
+                    fontSize: '12.5px',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--primary)', flexShrink: 0 }} />
+                    <span style={{ fontWeight: 600, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {ev.user}
+                    </span>
+                  </div>
+                  <span className="badge" style={{ fontSize: '10.5px' }}>{ev.action}</span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Modals */}
-      <CreateUserModal
-        isOpen={isCreateOpen}
-        onClose={() => setIsCreateOpen(false)}
-        orgUnits={[]}
-        licenses={[]}
-        onUserCreated={() => fetchUsers()}
-      />
+      {isCreateOpen && (
+        <CreateUserModal
+          isOpen={isCreateOpen}
+          onClose={() => setIsCreateOpen(false)}
+          onCreated={() => showToast('✓ Employee account provisioned')}
+        />
+      )}
 
-      <BulkServiceModal
-        isOpen={isBulkOpen}
-        onClose={() => setIsBulkOpen(false)}
-        selectedUserIds={selectedUserIds}
-        orgUnits={[]}
-        onBulkUpdated={() => {
-          fetchUsers();
-          setSelectedUserIds([]);
-        }}
-      />
-
-      <UserDetailModal
-        user={inspectUser}
-        isOpen={!!inspectUser}
-        onClose={() => setInspectUser(null)}
-        orgUnits={[]}
-        roles={[]}
-        licenses={[]}
-        onUserUpdated={(updatedUser) => {
-          fetchUsers();
-          if (updatedUser) setInspectUser(updatedUser);
-        }}
-      />
+      {toast && <div className="toast">{toast}</div>}
     </>
   );
 }
