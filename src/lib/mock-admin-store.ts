@@ -150,11 +150,12 @@ let driftLogsStore: DriftItem[] = [
   },
 ];
 
-function logAudit(action: string, target: string, details: string, actor = 'admin@company.com') {
+function logAudit(action: string, target: string, details: string, actor?: string) {
+  const auditActor = actor || process.env.ADMIN_EMAIL || 'system';
   auditLogsStore.unshift({
     id: `log-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
     timestamp: new Date().toISOString(),
-    actor,
+    actor: auditActor,
     action,
     target,
     details,
@@ -191,7 +192,13 @@ export const mockAdminStore = {
     const start = (page - 1) * limit;
     const data = filtered.slice(start, start + limit);
 
-    return { data, total, page, limit, totalPages: Math.ceil(total / limit) };
+    const orgStats = {
+      geminiActiveCount: usersStore.filter((u) => u.services.gemini).length,
+      meetActiveCount: usersStore.filter((u) => u.services.meet).length,
+      totalUsersCount: usersStore.length,
+    };
+
+    return { data, total, page, limit, totalPages: Math.ceil(total / limit), orgStats };
   },
 
   getUserById(id: string) {
@@ -204,7 +211,13 @@ export const mockAdminStore = {
     primaryEmail: string;
     services?: Partial<ServiceFlags>;
   }) {
-    const newId = `usr-${usersStore.length + 1}`;
+    const cleanEmail = payload.primaryEmail.toLowerCase().trim();
+    const exists = usersStore.some((u) => u.primaryEmail.toLowerCase().trim() === cleanEmail);
+    if (exists) {
+      throw new Error(`User with email '${payload.primaryEmail}' already exists`);
+    }
+
+    const newId = `usr-${crypto.randomUUID()}`;
     const newUser: User = {
       id: newId,
       primaryEmail: payload.primaryEmail,
@@ -278,8 +291,13 @@ export const mockAdminStore = {
 
     if (userIds && userIds.length > 0) {
       targetUsers = usersStore.filter((u) => userIds.includes(u.id));
+      if (orgUnitPath) {
+        targetUsers = targetUsers.filter((u) => u.orgUnitPath === orgUnitPath);
+      }
+    } else if (orgUnitPath) {
+      targetUsers = usersStore.filter((u) => u.orgUnitPath === orgUnitPath);
     } else {
-      targetUsers = [...usersStore];
+      return { updatedCount: 0, targetUsers: [] };
     }
 
     targetUsers.forEach((u) => {
@@ -314,11 +332,13 @@ export const mockAdminStore = {
     const item = driftLogsStore.find((d) => d.id === driftId);
     if (!item) return null;
 
-    item.status = 'RESOLVED';
     const user = usersStore.find((u) => u.primaryEmail === item.userEmail);
-    if (user) {
-      user.services[item.service] = item.expectedState;
+    if (!user) {
+      return null;
     }
+
+    item.status = 'RESOLVED';
+    user.services[item.service] = item.expectedState;
 
     logAudit(
       'DRIFT_REMEDIATE',

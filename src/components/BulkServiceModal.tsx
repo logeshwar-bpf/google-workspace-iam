@@ -9,7 +9,8 @@ interface Props {
   onClose: () => void;
   selectedUserIds: string[];
   orgUnits?: any[];
-  onBulkUpdated: () => void;
+  onBulkUpdated?: () => void;
+  onUpdated?: () => void;
 }
 
 const availableServices: { key: ServiceName; name: string }[] = [
@@ -29,6 +30,7 @@ export const BulkServiceModal = ({
   onClose,
   selectedUserIds,
   onBulkUpdated,
+  onUpdated,
 }: Props) => {
   const [serviceUpdates, setServiceUpdates] = useState<Record<string, 'enable' | 'disable' | 'nochange'>>({});
   const [loading, setLoading] = useState(false);
@@ -77,7 +79,8 @@ export const BulkServiceModal = ({
         throw new Error(data.error || 'Bulk service update failed');
       }
 
-      onBulkUpdated();
+      if (onBulkUpdated) onBulkUpdated();
+      if (onUpdated) onUpdated();
       onClose();
     } catch (err: any) {
       setError(err.message || 'An error occurred during bulk update');

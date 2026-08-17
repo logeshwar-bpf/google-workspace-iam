@@ -14,12 +14,13 @@ import { User, ServiceName } from '@/lib/types';
 
 interface Props {
   user: User | null;
-  isOpen: boolean;
+  isOpen?: boolean;
   onClose: () => void;
   orgUnits?: any[];
   roles?: any[];
   licenses?: any[];
-  onUserUpdated: (updatedUser?: User) => void;
+  onUserUpdated?: (updatedUser?: User) => void;
+  onUpdated?: (updatedUser?: User) => void;
 }
 
 const serviceLabels: Record<ServiceName, { name: string; desc: string }> = {
@@ -39,9 +40,10 @@ const serviceLabels: Record<ServiceName, { name: string; desc: string }> = {
 
 export const UserDetailModal = ({
   user,
-  isOpen,
+  isOpen = true,
   onClose,
   onUserUpdated,
+  onUpdated,
 }: Props) => {
   const [localUser, setLocalUser] = useState<User | null>(user);
   const [updating, setUpdating] = useState(false);
@@ -54,6 +56,11 @@ export const UserDetailModal = ({
 
   if (!isOpen || !user) return null;
   const activeUser = localUser || user;
+
+  const notifyUpdated = (updatedUser?: User) => {
+    if (onUserUpdated) onUserUpdated(updatedUser);
+    if (onUpdated) onUpdated(updatedUser);
+  };
 
   const handleToggleService = async (serviceKey: ServiceName, currentVal: boolean) => {
     if (!activeUser) return;
@@ -87,9 +94,9 @@ export const UserDetailModal = ({
       const updatedData = await res.json();
       if (updatedData && updatedData.id) {
         setLocalUser(updatedData);
-        onUserUpdated(updatedData);
+        notifyUpdated(updatedData);
       } else {
-        onUserUpdated();
+        notifyUpdated();
       }
       setMsg(`Updated ${serviceLabels[serviceKey].name} access permission`);
     } catch (err: any) {
@@ -116,9 +123,9 @@ export const UserDetailModal = ({
       const updatedData = await res.json();
       if (updatedData && updatedData.id) {
         setLocalUser(updatedData);
-        onUserUpdated(updatedData);
+        notifyUpdated(updatedData);
       } else {
-        onUserUpdated();
+        notifyUpdated();
       }
       setMsg(activeUser.suspended ? 'Account activated successfully' : 'Account suspended');
     } catch (err: any) {
@@ -137,7 +144,7 @@ export const UserDetailModal = ({
     try {
       const res = await fetch(`/api/users/${activeUser.id}`, { method: 'DELETE' });
       if (!res.ok) throw new Error('Failed to delete user');
-      onUserUpdated();
+      notifyUpdated();
       onClose();
     } catch (err: any) {
       setMsg(`Error: ${err.message}`);
@@ -168,11 +175,11 @@ export const UserDetailModal = ({
                 flexShrink: 0,
               }}
             >
-              {activeUser.name.givenName[0]}
+              {(activeUser.name?.givenName?.[0] || activeUser.name?.fullName?.[0] || activeUser.primaryEmail?.[0] || 'U').toUpperCase()}
             </div>
             <div>
               <h3 className="modal-title" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                {activeUser.name.fullName}
+                {activeUser.name?.fullName || `${activeUser.name?.givenName || ''} ${activeUser.name?.familyName || ''}`.trim() || activeUser.primaryEmail}
                 {activeUser.suspended ? (
                   <span className="badge badge-risk">Suspended</span>
                 ) : (
